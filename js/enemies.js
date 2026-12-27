@@ -1,10 +1,24 @@
 import * as THREE from '../lib/three.module.js';
 
-import { shooterModel, runnerModel } from './models.js';
-
 const MAX = 350, MAX_SHOTS = 150;
 // Tireur : garde ses distances et lance de petits projectiles.
 const SHOT_EVERY = 2.6, SHOT_SPEED = 11, SHOT_DAMAGE = 6, STOP_AT = 10, SHOT_RANGE = 20;
+
+// Images détourées : fichier et hauteur dans le monde (avant e.size).
+const SPRITES = {
+  runner:  { image: 'assets/enemy-soldat.png', height: 2.2 },
+  shooter: { image: 'assets/enemy-tireur.png', height: 2.1 },
+  brute:   { image: 'assets/enemy-brute.png',  height: 2.4 },
+};
+
+// Panneau debout (pieds au sol), à la largeur de l'image une fois chargée.
+function billboard({ image, height }) {
+  const geometry = new THREE.PlaneGeometry(height, height).translate(0, height / 2, 0);
+  const map = new THREE.TextureLoader().load(image, t => geometry.scale(t.image.width / t.image.height, 1, 1));
+  map.colorSpace = THREE.SRGBColorSpace;
+  const material = new THREE.MeshBasicMaterial({ map, alphaTest: 0.5, side: THREE.DoubleSide });
+  return new THREE.InstancedMesh(geometry, material, MAX);
+}
 
 // Un InstancedMesh par type d'ennemi, pour tout dessiner en peu de passes.
 export class Enemies {
@@ -12,9 +26,8 @@ export class Enemies {
     this.list = [];
     this.spawnTimer = 0;
     this.meshes = {};
-    const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-    for (const [type, model] of [['shooter', shooterModel], ['runner', runnerModel]]) {
-      const mesh = new THREE.InstancedMesh(model(), material, MAX);
+    for (const [type, sprite] of Object.entries(SPRITES)) {
+      const mesh = billboard(sprite);
       mesh.frustumCulled = false;
       mesh.count = 0;
       scene.add(mesh);
@@ -43,7 +56,7 @@ export class Enemies {
     const hp = (big ? 70 : shooter ? 30 : 16) * (1 + time / 120);
     this.list.push({
       x: player.x + Math.cos(a) * d, z: player.z + Math.sin(a) * d,
-      type: shooter ? 'shooter' : 'runner', cool: 1 + Math.random() * 2,
+      type: big ? 'brute' : shooter ? 'shooter' : 'runner', cool: 1 + Math.random() * 2,
       hp, size: big ? 1.8 : shooter ? 1.2 : 1, speed: (big || shooter ? 2.6 : 3.6) + Math.random() + Math.min(time / 120, 2),
       hit: 0, orbCd: 0, phase: Math.random() * 6,
     });
@@ -65,7 +78,7 @@ export class Enemies {
   }
 
   // Renvoie les dégâts infligés au joueur et appelle onDeath pour chaque ennemi tué.
-  update(dt, time, player, onDeath) {
+  update(dt, time, player, yaw, onDeath) {
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
       this.spawnTimer = Math.max(0.35, 1.5 - time / 180);
@@ -74,7 +87,7 @@ export class Enemies {
     }
 
     let hurt = 0;
-    const count = { shooter: 0, runner: 0 };
+    const count = { shooter: 0, runner: 0, brute: 0 };
     const alive = [];
     for (const e of this.list) {
       if (e.hp <= 0) { onDeath(e); continue; }
@@ -103,7 +116,7 @@ export class Enemies {
       const squash = 1 + Math.sin(e.phase) * 0.08;
       const mesh = this.meshes[e.type], n = count[e.type]++;
       this.dummy.position.set(e.x, 0, e.z);
-      this.dummy.rotation.y = Math.atan2(dx, dz);
+      this.dummy.rotation.y = yaw;   // toujours face à la caméra
       this.dummy.scale.set(e.size / squash, e.size * squash, e.size / squash);
       this.dummy.updateMatrix();
       mesh.setMatrixAt(n, this.dummy.matrix);

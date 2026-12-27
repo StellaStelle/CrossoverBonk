@@ -215,7 +215,7 @@ function update(dt) {
   updatePlayer(dt);
   arsenal.update(dt, player);
 
-  const hurt = enemies.update(dt, time, player, e => {
+  const hurt = enemies.update(dt, time, player, input.camera.yaw, e => {
     kills++;
     gold += (e.size > 1 ? 6 : 1) * stats.gold;
     player.hp = Math.min(maxHp(stats), player.hp + stats.lifeOnKill);
