@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrossoverBonk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" hidden>
+  <div id="xpbar"><i></i><span></span></div>
+  <div id="top"><b id="timer">00:00</b><span id="kills">0 éliminés</span></div>
+  <div id="hp"><i></i><span></span></div>
+  <div id="slots"><div id="weapons"></div><div id="bonuses"></div></div>
+</div>
+<div id="screen" class="overlay">
+  <h1>CrossoverBonk</h1>
+  <p id="msg">Survis aux slimes le plus longtemps possible.</p>
+  <div id="choices"></div>
+  <button id="play">Jouer</button>
+  <p class="help">ZQSD / WASD / flèches : bouger · Souris : caméra · Espace : sauter · Maj : dash · Échap ou P : pause</p>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

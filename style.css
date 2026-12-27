@@ -1,0 +1,24 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow:hidden;background:#111827;color:#fff;font:600 15px system-ui,sans-serif;user-select:none}
+#game{display:block;width:100vw;height:100vh}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #000}
+#xpbar,#hp{background:#0009;border:2px solid #000;position:absolute;overflow:hidden}
+#xpbar{top:0;left:0;right:0;height:22px}
+#hp{left:16px;bottom:16px;width:260px;height:24px}
+#xpbar i,#hp i{display:block;height:100%}
+#xpbar i{background:#38bdf8}#hp i{background:#ef4444}
+#xpbar span,#hp span{position:absolute;inset:0;text-align:center;font-size:13px;line-height:19px}
+#top{position:absolute;top:30px;left:0;right:0;text-align:center}
+#top b{display:block;font-size:30px}
+#slots{position:absolute;left:16px;top:34px;display:grid;gap:8px}
+#weapons,#bonuses{display:flex;gap:6px}
+.slot{width:56px;height:56px;border:2px solid #fff6;border-radius:8px;background:#0007;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px}
+.slot b{font-size:22px}
+.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0b1020cc;text-align:center;padding:20px}
+.overlay[hidden]{display:none}
+h1{font-size:clamp(32px,7vw,64px)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 32px;background:#facc15;color:#111}
+#choices{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#choices button{width:220px;min-height:150px;background:#1f2937;color:#fff;border:2px solid #facc15;padding:14px;display:flex;flex-direction:column;gap:8px;align-items:center}
+#choices b{font-size:28px}
+.help{opacity:.7;font-size:13px;max-width:90vw}
