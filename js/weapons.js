@@ -1,10 +1,10 @@
 import * as THREE from '../lib/three.module.js';
-import { WEAPONS, WEAPON_STATS } from './config.js';
+import { WEAPONS, WEAPON_STATS, WEAPON_RARITIES } from './config.js';
 
 const glow = (color, opacity = 0.85) =>
   new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false });
 
-// Multiplicateur d'une statistique selon le nombre de fois où elle a été tirée.
+// Multiplicateur d'une statistique selon les améliorations cumulées.
 const bonus = (w, stat) => 1 + (w.mods[stat] || 0) * WEAPON_STATS[stat].step;
 
 export class Arsenal {
@@ -23,19 +23,26 @@ export class Arsenal {
 
   has(id) { return this.owned.find(w => w.id === id); }
 
-  // Tire au hasard la statistique qu'améliorera le prochain niveau.
+  // Tire au hasard la statistique et la rareté du prochain niveau.
   roll(id) {
     const w = this.has(id);
     const pool = WEAPONS[id].upgrades.filter(s => (w?.mods[s] || 0) < (WEAPON_STATS[s].max ?? Infinity));
-    return pool[Math.floor(Math.random() * pool.length)];
+    const stat = pool[Math.floor(Math.random() * pool.length)];
+    let r = Math.random() * 100;
+    const rarity = Object.keys(WEAPON_RARITIES).find(k => (r -= WEAPON_RARITIES[k].weight) < 0) ?? 'commun';
+    const def = WEAPON_STATS[stat], { mult } = WEAPON_RARITIES[rarity];
+    const amount = def.byRarity ? Math.min(def.byRarity[rarity], def.max - (w?.mods[stat] || 0)) : mult;
+    const shown = def.byRarity ? amount
+      : Math.round(100 * (stat === 'cooldown' ? 1 - (1 - def.step) ** amount : def.step * amount));
+    return { stat, rarity, amount, label: def.label.replace('{}', shown) };
   }
 
-  add(id, stat) {
+  add(id, upgrade) {
     const w = this.has(id);
     if (!w) { this.owned.push({ id, level: 1, mods: {}, timer: 0.5, angle: 0, orbs: [] }); return; }
-    stat ??= this.roll(id);
+    const { stat, amount } = upgrade ?? this.roll(id);
     w.level++;
-    w.mods[stat] = (w.mods[stat] || 0) + 1;
+    w.mods[stat] = (w.mods[stat] || 0) + amount;
   }
 
   mesh(geometry, color, opacity) {

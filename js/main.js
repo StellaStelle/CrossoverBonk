@@ -1,5 +1,5 @@
 import * as THREE from '../lib/three.module.js';
-import { CHARACTERS, WEAPONS, MAX_WEAPONS, MAX_BONUSES, RARITIES, TOTEM_BUFFS, WEAPON_STATS } from './config.js';
+import { CHARACTERS, WEAPONS, MAX_WEAPONS, MAX_BONUSES, RARITIES, TOTEM_BUFFS } from './config.js';
 import { createWorld, LIMIT } from './world.js';
 import { createHero } from './hero.js';
 import { createInput } from './input.js';
@@ -92,6 +92,7 @@ function choose(message, choices) {
   for (const c of choices) {
     const btn = document.createElement('button');
     btn.innerHTML = c.html;
+    if (c.color) { btn.style.borderColor = c.color; btn.style.boxShadow = `0 0 16px ${c.color}`; }
     btn.onclick = () => { c.pick(); resume(); };
     $('#choices').append(btn);
   }
@@ -105,10 +106,12 @@ function levelUp() {
   const pool = Object.keys(WEAPONS).filter(id => arsenal.has(id) || arsenal.owned.length < MAX_WEAPONS);
   choose(`Niveau ${level} ! Choisis une amélioration.`, sample(pool).map(id => {
     const w = WEAPONS[id], owned = arsenal.has(id);
-    const stat = owned && arsenal.roll(id);
+    const up = owned && arsenal.roll(id);
+    const rarity = up && RARITIES[up.rarity];
     return {
-      html: `<b>${w.icon}</b>${w.name}<small>${owned ? `Niveau ${owned.level + 1} : ${WEAPON_STATS[stat].label}` : `Nouveau : ${w.desc}`}</small>`,
-      pick: () => { arsenal.add(id, stat); renderSlots(); },
+      html: `<b>${w.icon}</b>${w.name}<small>${owned ? `<span style="color:${rarity.color}">${rarity.name}</span><br>Niveau ${owned.level + 1} : ${up.label}` : `Nouveau : ${w.desc}`}</small>`,
+      color: rarity?.color,
+      pick: () => { arsenal.add(id, up); renderSlots(); },
     };
   }));
 }

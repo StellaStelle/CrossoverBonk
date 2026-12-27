@@ -12,18 +12,27 @@ export const CHARACTERS = {
 };
 
 // Chaque niveau d'arme améliore UNE de ses statistiques (upgrades), tirée au hasard.
-export const WEAPON_STATS = {
-  damage:   { label: 'Dégâts +35 %',            step: 0.35 },
-  cooldown: { label: 'Recharge -12 %',          step: 0.12 },
-  range:    { label: 'Portée +25 %',            step: 0.25 },
-  width:    { label: 'Largeur +25 %',           step: 0.25 },
-  area:     { label: 'Zone +20 %',              step: 0.20 },
-  duration: { label: 'Durée de la zone +30 %',  step: 0.30 },
-  count:    { label: '+1 bille',                step: 1, max: 4 },
-  spin:     { label: 'Rotation +25 %',          step: 0.25 },
-  orbit:    { label: 'Rayon de l’orbite +20 %', step: 0.20 },
-  size:     { label: 'Taille +25 %',            step: 0.25 },
+// Rareté d'une amélioration d'arme : weight = chance (%), mult = force du bonus.
+export const WEAPON_RARITIES = {
+  commun:     { weight: 68, mult: 1 },
+  rare:       { weight: 22, mult: 1.6 },
+  epique:     { weight: 8,  mult: 2.5 },
+  legendaire: { weight: 2,  mult: 4 },
 };
+// step : bonus d'une amélioration commune. {} est remplacé par le chiffre obtenu.
+export const WEAPON_STATS = {
+  damage:   { label: 'Dégâts +{} %',            step: 0.20 },
+  cooldown: { label: 'Recharge -{} %',          step: 0.07 },
+  range:    { label: 'Portée +{} %',            step: 0.15 },
+  width:    { label: 'Largeur +{} %',           step: 0.15 },
+  area:     { label: 'Zone +{} %',              step: 0.12 },
+  duration: { label: 'Durée de la zone +{} %',  step: 0.20 },
+  count:    { label: '+{} bille(s)',            step: 1, max: 4, byRarity: { commun: 1, rare: 2, epique: 3, legendaire: 4 } },
+  spin:     { label: 'Rotation +{} %',          step: 0.20 },
+  orbit:    { label: 'Rayon de l’orbite +{} %', step: 0.12 },
+  size:     { label: 'Taille +{} %',            step: 0.15 },
+};
+
 export const WEAPONS = {
   rayon:   { name: 'Kamehameha',       icon: '⟿', color: 0x38bdf8, cooldown: 2.2, damage: 22, desc: 'Une vague d’énergie bleue qui traverse les ennemis en ligne.', upgrades: ['damage', 'cooldown', 'range', 'width'] },
   astre:   { name: 'Genkidama',        icon: '☄', color: 0x38bdf8, cooldown: 8.0, damage: 70, desc: 'Longue à charger, puis laisse une grande zone d’énergie sur un groupe.', upgrades: ['damage', 'cooldown', 'area', 'duration'] },
