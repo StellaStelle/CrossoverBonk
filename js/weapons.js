@@ -139,8 +139,8 @@ export class Arsenal {
 
   // Genkidama (identifiant interne : astre) : charge, vol, puis zone persistante.
   astre(def, dmg, p, _ux, _uz, target, level) {
-    const CHARGE = 2.5, FLY = 0.8, STAY = 2.5, TICK = 0.4;
-    const size = 2.2, radius = 7 + level * 0.5;
+    const CHARGE = 3.75, FLY = 0.8, STAY = 2.5, TICK = 0.4;
+    const size = 1.05, radius = 3.5 + level * 0.25;
     const root = new THREE.Group();
     this.scene.add(root);
     const part = (geo, color, opacity, parent = root) => {
@@ -159,13 +159,13 @@ export class Arsenal {
     part(sphere(size * 0.8), def.color, 0.55, ball);
     part(sphere(size), 0x2563eb, 0.3, ball);
     const rings = [0, 1, 2].map(i => {
-      const r = part(new THREE.TorusGeometry(size * 1.12, 0.06, 6, 48), 0xbae6fd, 0.8, ball);
+      const r = part(new THREE.TorusGeometry(size * 1.12, 0.035, 6, 48), 0xbae6fd, 0.8, ball);
       r.rotation.set(i * 1.1, i * 0.7, 0);
       return r;
     });
     // Éclats d'énergie aspirés pendant la charge.
     const sparks = Array.from({ length: 24 }, (_, i) => {
-      const m = part(new THREE.SphereGeometry(0.16, 6, 4), 0xe0f2fe, 0.9);
+      const m = part(new THREE.SphereGeometry(0.09, 6, 4), 0xe0f2fe, 0.9);
       const y = 1 - (i + 0.5) / 12, a = i * 2.4, h = Math.sqrt(1 - y * y);
       m.userData.dir = new THREE.Vector3(Math.cos(a) * h, y, Math.sin(a) * h);
       return m;
@@ -184,11 +184,11 @@ export class Arsenal {
       rings.forEach((r, i) => { r.rotation.x += 0.05 + i * 0.02; r.rotation.y += 0.07; });
       if (f.t < CHARGE) {                      // charge au-dessus du héros
         const k = f.t / CHARGE;
-        ball.position.set(p.x, p.y + 6.5, p.z);
+        ball.position.set(p.x, p.y + 5, p.z);
         ball.scale.setScalar(0.15 + 0.85 * k + 0.03 * Math.sin(f.t * 40));
         sparks.forEach((m, i) => {
           const q = (f.t * 1.6 + i * 0.137) % 1;
-          m.position.copy(ball.position).addScaledVector(m.userData.dir, (1 - q) * 6);
+          m.position.copy(ball.position).addScaledVector(m.userData.dir, (1 - q) * 3);
         });
         return;
       }
