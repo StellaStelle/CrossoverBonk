@@ -11,12 +11,24 @@ export const CHARACTERS = {
   },
 };
 
-// Chaque niveau d'arme : dégâts +25 %, recharge -8 %.
+// Chaque niveau d'arme améliore UNE de ses statistiques (upgrades), tirée au hasard.
+export const WEAPON_STATS = {
+  damage:   { label: 'Dégâts +35 %',            step: 0.35 },
+  cooldown: { label: 'Recharge -12 %',          step: 0.12 },
+  range:    { label: 'Portée +25 %',            step: 0.25 },
+  width:    { label: 'Largeur +25 %',           step: 0.25 },
+  area:     { label: 'Zone +20 %',              step: 0.20 },
+  duration: { label: 'Durée de la zone +30 %',  step: 0.30 },
+  count:    { label: '+1 bille',                step: 1, max: 4 },
+  spin:     { label: 'Rotation +25 %',          step: 0.25 },
+  orbit:    { label: 'Rayon de l’orbite +20 %', step: 0.20 },
+  size:     { label: 'Taille +25 %',            step: 0.25 },
+};
 export const WEAPONS = {
-  rayon:   { name: 'Kamehameha',       icon: '⟿', color: 0x38bdf8, cooldown: 2.2, damage: 22, desc: 'Une vague d’énergie bleue qui traverse les ennemis en ligne.' },
-  astre:   { name: 'Genkidama',        icon: '☄', color: 0x38bdf8, cooldown: 8.0, damage: 70, desc: 'Longue à charger, puis laisse une grande zone d’énergie sur un groupe.' },
-  billes:  { name: 'Billes Orbitales', icon: '◉', color: 0xfacc15, cooldown: 0.4, damage: 9,  desc: 'Des billes tournent autour de toi.' },
-  lame:    { name: 'Lame de Vent',     icon: '☽', color: 0x4ade80, cooldown: 1.5, damage: 18, desc: 'Un croissant tranchant qui perce tout.' },
+  rayon:   { name: 'Kamehameha',       icon: '⟿', color: 0x38bdf8, cooldown: 2.2, damage: 22, desc: 'Une vague d’énergie bleue qui traverse les ennemis en ligne.', upgrades: ['damage', 'cooldown', 'range', 'width'] },
+  astre:   { name: 'Genkidama',        icon: '☄', color: 0x38bdf8, cooldown: 8.0, damage: 70, desc: 'Longue à charger, puis laisse une grande zone d’énergie sur un groupe.', upgrades: ['damage', 'cooldown', 'area', 'duration'] },
+  billes:  { name: 'Billes Orbitales', icon: '◉', color: 0xfacc15, cooldown: 0.4, damage: 9,  desc: 'Des billes tournent autour de toi.', upgrades: ['damage', 'cooldown', 'count', 'spin', 'orbit'] },
+  lame:    { name: 'Lame de Vent',     icon: '☽', color: 0x4ade80, cooldown: 1.5, damage: 18, desc: 'Un croissant tranchant qui perce tout.', upgrades: ['damage', 'cooldown', 'range', 'size'] },
 };
 
 export const MAX_WEAPONS = 4;

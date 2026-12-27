@@ -1,8 +1,11 @@
 import * as THREE from '../lib/three.module.js';
-import { WEAPONS } from './config.js';
+import { WEAPONS, WEAPON_STATS } from './config.js';
 
 const glow = (color, opacity = 0.85) =>
   new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false });
+
+// Multiplicateur d'une statistique selon le nombre de fois où elle a été tirée.
+const bonus = (w, stat) => 1 + (w.mods[stat] || 0) * WEAPON_STATS[stat].step;
 
 export class Arsenal {
   constructor(scene, enemies) {
@@ -20,10 +23,19 @@ export class Arsenal {
 
   has(id) { return this.owned.find(w => w.id === id); }
 
-  add(id) {
+  // Tire au hasard la statistique qu'améliorera le prochain niveau.
+  roll(id) {
     const w = this.has(id);
-    if (w) w.level++;
-    else this.owned.push({ id, level: 1, timer: 0.5, angle: 0, orbs: [] });
+    const pool = WEAPONS[id].upgrades.filter(s => (w?.mods[s] || 0) < (WEAPON_STATS[s].max ?? Infinity));
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  add(id, stat) {
+    const w = this.has(id);
+    if (!w) { this.owned.push({ id, level: 1, mods: {}, timer: 0.5, angle: 0, orbs: [] }); return; }
+    stat ??= this.roll(id);
+    w.level++;
+    w.mods[stat] = (w.mods[stat] || 0) + 1;
   }
 
   mesh(geometry, color, opacity) {
@@ -48,15 +60,15 @@ export class Arsenal {
   update(dt, player) {
     for (const w of this.owned) {
       const def = WEAPONS[w.id];
-      const dmg = def.damage * (1 + 0.25 * (w.level - 1));
+      const dmg = def.damage * bonus(w, 'damage');
       w.timer -= dt;
       if (w.id === 'billes') { this.orbit(w, def, dmg, dt, player); continue; }
       if (w.timer > 0) continue;
       const target = this.enemies.nearest(player.x, player.z);
       if (!target) continue;
-      w.timer = def.cooldown * 0.92 ** (w.level - 1) / (1 + this.enemies.stats.haste);
+      w.timer = def.cooldown * (1 - WEAPON_STATS.cooldown.step) ** (w.mods.cooldown || 0) / (1 + this.enemies.stats.haste);
       const dx = target.x - player.x, dz = target.z - player.z, d = Math.hypot(dx, dz) || 1;
-      this[w.id](def, dmg, player, dx / d, dz / d, target, w.level);
+      this[w.id](def, dmg, player, dx / d, dz / d, target, w);
     }
 
     this.effects = this.effects.filter(f => {
@@ -69,8 +81,8 @@ export class Arsenal {
   }
 
   // Kamehameha (identifiant interne : rayon).
-  rayon(def, dmg, p, ux, uz, _target, level) {
-    const len = 22, width = 0.7 + level * 0.1;
+  rayon(def, dmg, p, ux, uz, _target, w) {
+    const len = 22 * bonus(w, 'range'), width = 0.8 * bonus(w, 'width');
     const root = new THREE.Group();
     root.position.set(p.x + ux * 1.6, 1.5, p.z + uz * 1.6);   // devant le héros
     root.rotation.y = Math.atan2(ux, uz);
@@ -138,9 +150,9 @@ export class Arsenal {
   }
 
   // Genkidama (identifiant interne : astre) : charge, vol, puis zone persistante.
-  astre(def, dmg, p, _ux, _uz, target, level) {
-    const CHARGE = 3.75, FLY = 0.8, STAY = 2.5, TICK = 0.4;
-    const size = 1.05, radius = 3.5 + level * 0.25;
+  astre(def, dmg, p, _ux, _uz, target, w) {
+    const CHARGE = 3.75, FLY = 0.8, STAY = 2.5 * bonus(w, 'duration'), TICK = 0.4;
+    const size = 1.05, radius = 3.75 * bonus(w, 'area');
     const root = new THREE.Group();
     this.scene.add(root);
     const part = (geo, color, opacity, parent = root) => {
@@ -216,14 +228,14 @@ export class Arsenal {
     } });
   }
 
-  lame(def, dmg, p, ux, uz, _target, level) {
-    const size = 1.3 + level * 0.15;
+  lame(def, dmg, p, ux, uz, _target, w) {
+    const size = 1.45 * bonus(w, 'size');
     const geo = new THREE.RingGeometry(size * 0.55, size, 20, 1, 0, Math.PI).rotateX(-Math.PI / 2);
     const mesh = this.mesh(geo, def.color);
     mesh.position.set(p.x, 0.9, p.z);
     mesh.rotation.y = Math.atan2(-ux, -uz);
     const done = new Set();
-    this.effects.push({ mesh, t: 0, life: 1.2, step: (_f, dt) => {
+    this.effects.push({ mesh, t: 0, life: 1.2 * bonus(w, 'range'), step: (_f, dt) => {
       mesh.position.x += ux * 20 * dt;
       mesh.position.z += uz * 20 * dt;
       this.hitRadius(mesh.position.x, mesh.position.z, size * 0.8, dmg, done);
@@ -231,17 +243,18 @@ export class Arsenal {
   }
 
   orbit(w, def, dmg, dt, p) {
-    const count = Math.min(2 + w.level, 7);
+    const count = 3 + (w.mods.count || 0);
+    const orbit = 2.6 * bonus(w, 'orbit');
     while (w.orbs.length < count) w.orbs.push(this.mesh(new THREE.SphereGeometry(0.35, 10, 8), def.color, 1));
-    w.angle += dt * 3.2;
+    w.angle += dt * 3.2 * bonus(w, 'spin');
     w.orbs.forEach((o, i) => {
       const a = w.angle + i * Math.PI * 2 / count;
-      o.position.set(p.x + Math.cos(a) * 2.6, p.y + 1, p.z + Math.sin(a) * 2.6);
+      o.position.set(p.x + Math.cos(a) * orbit, p.y + 1, p.z + Math.sin(a) * orbit);
       for (const e of this.enemies.list) {
         const r = 0.6 + 0.7 * e.size;
         if (e.orbCd <= 0 && (e.x - o.position.x) ** 2 + (e.z - o.position.z) ** 2 < r * r) {
           this.enemies.damage(e, dmg);
-          e.orbCd = def.cooldown / (1 + this.enemies.stats.haste);
+          e.orbCd = def.cooldown * (1 - WEAPON_STATS.cooldown.step) ** (w.mods.cooldown || 0) / (1 + this.enemies.stats.haste);
         }
       }
     });

@@ -1,5 +1,5 @@
 import * as THREE from '../lib/three.module.js';
-import { CHARACTERS, WEAPONS, MAX_WEAPONS, MAX_BONUSES, RARITIES, TOTEM_BUFFS } from './config.js';
+import { CHARACTERS, WEAPONS, MAX_WEAPONS, MAX_BONUSES, RARITIES, TOTEM_BUFFS, WEAPON_STATS } from './config.js';
 import { createWorld, LIMIT } from './world.js';
 import { createHero } from './hero.js';
 import { createInput } from './input.js';
@@ -105,9 +105,10 @@ function levelUp() {
   const pool = Object.keys(WEAPONS).filter(id => arsenal.has(id) || arsenal.owned.length < MAX_WEAPONS);
   choose(`Niveau ${level} ! Choisis une amélioration.`, sample(pool).map(id => {
     const w = WEAPONS[id], owned = arsenal.has(id);
+    const stat = owned && arsenal.roll(id);
     return {
-      html: `<b>${w.icon}</b>${w.name}<small>${owned ? `Niveau ${owned.level + 1} : plus de dégâts` : `Nouveau : ${w.desc}`}</small>`,
-      pick: () => { arsenal.add(id); renderSlots(); },
+      html: `<b>${w.icon}</b>${w.name}<small>${owned ? `Niveau ${owned.level + 1} : ${WEAPON_STATS[stat].label}` : `Nouveau : ${w.desc}`}</small>`,
+      pick: () => { arsenal.add(id, stat); renderSlots(); },
     };
   }));
 }
