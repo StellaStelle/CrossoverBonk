@@ -32,7 +32,10 @@ export class Arsenal {
     return m;
   }
 
-  remove(m) { this.scene.remove(m); m.geometry.dispose(); m.material.dispose(); }
+  remove(obj) {
+    this.scene.remove(obj);
+    obj.traverse(m => { m.geometry?.dispose(); m.material?.dispose(); });
+  }
 
   hitRadius(x, z, r, dmg, done) {
     for (const e of this.enemies.list) {
@@ -65,17 +68,73 @@ export class Arsenal {
     });
   }
 
+  // Kamehameha (identifiant interne : rayon).
   rayon(def, dmg, p, ux, uz, _target, level) {
     const len = 22, width = 0.7 + level * 0.1;
-    const geo = new THREE.CylinderGeometry(width / 2, width / 2, len, 10).rotateX(Math.PI / 2).translate(0, 0, len / 2);
-    const mesh = this.mesh(geo, def.color);
-    mesh.position.set(p.x, 1, p.z);
-    mesh.rotation.y = Math.atan2(ux, uz);
+    const root = new THREE.Group();
+    root.position.set(p.x + ux * 1.6, 1.5, p.z + uz * 1.6);   // devant le héros
+    root.rotation.y = Math.atan2(ux, uz);
+    this.scene.add(root);
+
+    const part = (geo, color, opacity, parent = root) => {
+      const m = new THREE.Mesh(geo, glow(color, opacity));
+      m.userData.opacity = opacity;
+      if (color === 0xffffff) m.renderOrder = 2;   // le cœur blanc reste visible à travers le halo
+      parent.add(m);
+      return m;
+    };
+    const tube = r => new THREE.CylinderGeometry(r, r, len, 16, 1, true).rotateX(Math.PI / 2).translate(0, 0, len / 2);
+    const ball = r => new THREE.IcosahedronGeometry(r, 2);
+
+    // Trois couches : cœur blanc, corps bleu clair, halo bleu.
+    const beam = new THREE.Group();
+    root.add(beam);
+    part(tube(width * 0.36), 0xffffff, 1, beam);
+    part(tube(width * 0.55), def.color, 0.7, beam);
+    part(tube(width * 0.85), 0x2563eb, 0.3, beam);
+
+    // Boule au départ (dans les mains) et tête de la vague.
+    const orb = scale => {
+      const g = new THREE.Group();
+      part(ball(width * 0.55 * scale), 0xffffff, 1, g);
+      part(ball(width * 0.85 * scale), def.color, 0.6, g);
+      part(ball(width * 1.2 * scale), 0x2563eb, 0.3, g);
+      root.add(g);
+      return g;
+    };
+    const muzzle = orb(1.15), head = orb(1.35);
+
+    // Deux spirales d'énergie et des anneaux qui filent vers l'avant.
+    const spirals = [0, Math.PI].map(phase => {
+      const points = Array.from({ length: 121 }, (_, i) => {
+        const a = phase + i * 0.4;
+        return new THREE.Vector3(Math.cos(a) * width * 0.78, Math.sin(a) * width * 0.78, i / 120 * len);
+      });
+      return part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 200, 0.04, 5), 0xbae6fd, 0.8, beam);
+    });
+    const rings = [0, 1, 2, 3].map(() => part(new THREE.TorusGeometry(width, 0.07, 6, 24), 0xe0f2fe, 0.8));
+
     for (const e of this.enemies.list) {
       const ex = e.x - p.x, ez = e.z - p.z, along = ex * ux + ez * uz;
-      if (along > 0 && along < len && Math.abs(ex * uz - ez * ux) < width / 2 + 0.7 * e.size) this.enemies.damage(e, dmg);
+      if (along > 0 && along < len + 1.6 && Math.abs(ex * uz - ez * ux) < width / 2 + 0.7 * e.size) this.enemies.damage(e, dmg);
     }
-    this.effects.push({ mesh, t: 0, life: 0.3, step: f => { f.mesh.material.opacity = 0.85 * (1 - f.t / f.life); } });
+
+    this.effects.push({ mesh: root, t: 0, life: 0.55, step: f => {
+      const grow = Math.min(1, f.t / 0.1);                  // la vague jaillit
+      const fade = Math.min(1, (f.life - f.t) / 0.2);       // puis s'affine
+      const pulse = 1 + 0.12 * Math.sin(f.t * 60);
+      beam.scale.set(fade * pulse, fade * pulse, grow);
+      head.position.z = len * grow;
+      head.scale.setScalar(fade * pulse);
+      muzzle.scale.setScalar(fade * (2 - pulse));
+      spirals.forEach(m => { m.rotation.z = f.t * 18; });
+      rings.forEach((m, i) => {
+        const k = (f.t * 2.5 + i / rings.length) % 1;
+        m.position.z = k * len * grow;
+        m.scale.setScalar(fade * (1 + 0.5 * Math.sin(k * Math.PI)));
+      });
+      root.traverse(m => { if (m.isMesh) m.material.opacity = m.userData.opacity * Math.max(0, fade); });
+    } });
   }
 
   astre(def, dmg, _p, _ux, _uz, target, level) {

@@ -13,7 +13,7 @@ export const CHARACTERS = {
 
 // Chaque niveau d'arme : dégâts +25 %, recharge -8 %.
 export const WEAPONS = {
-  rayon:   { name: 'Rayon Prisme',     icon: '⟿', color: 0xff4fd8, cooldown: 2.2, damage: 22, desc: 'Un rayon qui traverse les ennemis en ligne.' },
+  rayon:   { name: 'Kamehameha',       icon: '⟿', color: 0x38bdf8, cooldown: 2.2, damage: 22, desc: 'Une vague d’énergie bleue qui traverse les ennemis en ligne.' },
   astre:   { name: 'Astre Tombant',    icon: '☄', color: 0xa855f7, cooldown: 6.0, damage: 70, desc: 'Une grosse boule tombe et explose sur un groupe.' },
   billes:  { name: 'Billes Orbitales', icon: '◉', color: 0xfacc15, cooldown: 0.4, damage: 9,  desc: 'Des billes tournent autour de toi.' },
   lame:    { name: 'Lame de Vent',     icon: '☽', color: 0x4ade80, cooldown: 1.5, damage: 18, desc: 'Un croissant tranchant qui perce tout.' },
