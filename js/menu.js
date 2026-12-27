@@ -9,7 +9,7 @@ const el = (tag, html, cls) => {
   return e;
 };
 
-export function createMenu({ portrait, onPlay }) {
+export function createMenu({ onPlay }) {
   const screen = $('#menu');
 
   function page(title, ...content) {
@@ -40,7 +40,7 @@ export function createMenu({ portrait, onPlay }) {
 
   function characters() {
     const cards = Object.entries(CHARACTERS).map(([id, c]) => button(
-      `<img src="${portrait}" alt=""><b>${c.name}</b><span class="stars">${stars(id)}</span>
+      `<img src="${c.portrait}" alt=""><b>${c.name}</b><span class="stars">${stars(id)}</span>
        <small>${c.hp} PV · Arme : ${WEAPONS[c.startWeapon].name}</small>`,
       () => { screen.hidden = true; onPlay(id); }, 'card'));
     page('Personnages', row(...cards), back());
@@ -65,7 +65,7 @@ export function createMenu({ portrait, onPlay }) {
     const { hero, cost, maxStars, ends, perStar } = BANNER;
     const left = ends - Date.now();
     const owned = save.stars[hero] || 0;
-    const banner = el('div', `<img src="${portrait}" alt=""><h2>${CHARACTERS[hero].name} à l'honneur</h2>
+    const banner = el('div', `<img src="${CHARACTERS[hero].portrait}" alt=""><h2>${CHARACTERS[hero].name} à l'honneur</h2>
       <span class="stars">${stars(hero)}</span>
       <small>Chaque invocation ajoute une étoile : +${perStar * 100} % de dégâts.</small>
       <small>${left > 0 ? `Bannière temporaire : encore ${Math.ceil(left / 864e5)} jour(s)` : 'Bannière terminée'}</small>`, 'banner');

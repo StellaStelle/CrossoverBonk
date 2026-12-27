@@ -30,7 +30,7 @@ button.ghost{background:#334155;color:#fff}
 .cards{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:900px}
 .card{width:170px;background:#1f2937;color:#fff;border:2px solid #facc15;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px}
 .card em{font-style:normal;color:#67e8f9}
-.card img,.banner img{width:72px;height:96px;image-rendering:pixelated}
+.card img,.banner img{width:72px;height:90px;image-rendering:pixelated}
 .stars{color:#facc15;letter-spacing:2px}
 .banner{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 30px;border:3px solid #c084fc;border-radius:16px;background:linear-gradient(135deg,#4c1d95,#0f766e)}
 .options{display:flex;flex-direction:column;gap:16px}

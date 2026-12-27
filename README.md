@@ -14,4 +14,8 @@ ZQSD / WASD / flèches, souris (caméra), Espace (saut), Maj (dash), E (ouvrir u
 - `js/enemies.js` : slimes et vagues
 - `js/world.js` : la carte
 
+## Crédits des sprites
+Goku : planche « Ultimate LSW » assemblée par 2ruffles. Sprites : qsab101, omegasuper, xbae12, tougarashi635 ; bases : bite035, dyandisel, darkanimations.
+Dragon Ball appartient à ses ayants droit ; projet de fan non officiel.
+
 Utilise three.js (MIT, voir `lib/three.LICENSE`).

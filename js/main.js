@@ -25,8 +25,8 @@ addEventListener('resize', resize);
 resize();
 
 createWorld(scene);
-let def = CHARACTERS.nova, heroId = 'nova';
-const hero = createHero();
+let def = CHARACTERS.goku, heroId = 'goku';
+const hero = createHero(def.image);
 scene.add(hero);
 const input = createInput(canvas);
 const enemies = new Enemies(scene);
@@ -202,7 +202,8 @@ function updatePlayer(dt) {
   if (player.y === 0) player.vy = 0;
 
   const side = dx * Math.cos(yaw) - dz * Math.sin(yaw);
-  hero.animate(dt, len > 0 || player.dash > 0, player.y > 0, side);
+  const toward = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+  hero.animate(dt, { moving: len > 0, airborne: player.y > 0, dashing: player.dash > 0, side, toward });
 }
 
 function update(dt) {
@@ -277,7 +278,7 @@ function pause() {
   if (state === 'play') showScreen('pause', 'Pause', 'Reprendre');
 }
 
-const menu = createMenu({ portrait: hero.portrait, onPlay: start });
+const menu = createMenu({ onPlay: start });
 function toMenu() {
   state = 'menu';
   $('#screen').hidden = true;

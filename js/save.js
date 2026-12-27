@@ -11,6 +11,8 @@ function load() {
   try {
     const data = JSON.parse(localStorage.getItem(KEY)) || {};
     const d = defaults();
+    // Les étoiles de l'ancien héros provisoire « nova » passent à Goku.
+    if (data.stars?.nova) { data.stars.goku ??= data.stars.nova; delete data.stars.nova; }
     return { ...d, ...data, options: { ...d.options, ...data.options } };
   } catch { return defaults(); }
 }

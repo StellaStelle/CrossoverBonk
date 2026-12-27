@@ -1,13 +1,13 @@
 // Personnages, armes et bonus : tout se règle ici.
 
 export const CHARACTERS = {
-  nova: {
-    name: 'Nova',
+  goku: {
+    name: 'Goku',
     hp: 100,
     speed: 9,
     startWeapon: 'rayon',
-    // Mets une image (ex : 'assets/nova.png', fond transparent) pour remplacer le héros provisoire.
-    image: null,
+    image: 'assets/goku.png',            // planche d'animation (voir js/hero.js)
+    portrait: 'assets/goku-portrait.png',
   },
 };
 
@@ -32,7 +32,7 @@ export const UPGRADES = {
   gold:   { name: 'Fortune',  desc: "+10 % d'or",        max: 5,  cost: 50, stat: 'gold',   add: 0.10 },
 };
 
-export const BANNER = { hero: 'nova', cost: 100, maxStars: 5, ends: new Date(2027, 0, 10, 23, 59), perStar: 0.05 };
+export const BANNER = { hero: 'goku', cost: 100, maxStars: 5, ends: new Date(2027, 0, 10, 23, 59), perStar: 0.05 };
 
 export const RARITIES = {
   commun:     { name: 'Commun',     color: '#cbd5e1', weight: 60 },
