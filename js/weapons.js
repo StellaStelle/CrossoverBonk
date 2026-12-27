@@ -51,7 +51,7 @@ export class Arsenal {
       if (w.timer > 0) continue;
       const target = this.enemies.nearest(player.x, player.z);
       if (!target) continue;
-      w.timer = def.cooldown * 0.92 ** (w.level - 1);
+      w.timer = def.cooldown * 0.92 ** (w.level - 1) / (1 + this.enemies.stats.haste);
       const dx = target.x - player.x, dz = target.z - player.z, d = Math.hypot(dx, dz) || 1;
       this[w.id](def, dmg, player, dx / d, dz / d, target, w.level);
     }
@@ -118,7 +118,7 @@ export class Arsenal {
         const r = 0.6 + 0.7 * e.size;
         if (e.orbCd <= 0 && (e.x - o.position.x) ** 2 + (e.z - o.position.z) ** 2 < r * r) {
           this.enemies.damage(e, dmg);
-          e.orbCd = def.cooldown;
+          e.orbCd = def.cooldown / (1 + this.enemies.stats.haste);
         }
       }
     });

@@ -12,15 +12,20 @@
   <div id="xpbar"><i></i><span></span></div>
   <div id="top"><b id="timer">00:00</b><span id="kills">0 éliminés</span></div>
   <div id="hp"><i></i><span></span></div>
-  <div id="slots"><div id="weapons"></div><div id="bonuses"></div></div>
+  <div id="slots"><div id="weapons"></div><div id="bonuses"></div><div id="items"></div></div>
+  <canvas id="map" width="160" height="160"></canvas>
+  <div id="toast" hidden></div>
+  <div id="prompt"></div>
+  <div id="charge" hidden><i></i><span>Activation du totem…</span></div>
 </div>
-<div id="screen" class="overlay">
-  <h1>CrossoverBonk</h1>
-  <p id="msg">Survis aux slimes le plus longtemps possible.</p>
+<div id="screen" class="overlay" hidden>
+  <p id="msg"></p>
   <div id="choices"></div>
   <button id="play">Jouer</button>
-  <p class="help">ZQSD / WASD / flèches : bouger · Souris : caméra · Espace : sauter · Maj : dash · Échap ou P : pause</p>
+  <button id="quit" class="ghost">Menu principal</button>
+  <p class="help">ZQSD / flèches : bouger · Souris : caméra · Espace : sauter · Maj : dash · E : coffre · Échap ou P : pause</p>
 </div>
+<div id="menu" class="overlay"></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

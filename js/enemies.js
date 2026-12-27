@@ -39,7 +39,11 @@ export class Enemies {
     return best;
   }
 
-  damage(e, amount) { e.hp -= amount; e.hit = 0.12; }
+  damage(e, amount) {
+    const s = this.stats;
+    e.hp -= amount * s.damage * (Math.random() < s.crit ? 2 : 1);
+    e.hit = 0.12;
+  }
 
   // Renvoie les dégâts infligés au joueur et appelle onDeath pour chaque slime tué.
   update(dt, time, player, onDeath) {
@@ -57,9 +61,13 @@ export class Enemies {
       alive.push(e);
       const dx = player.x - e.x, dz = player.z - e.z;
       const d = Math.hypot(dx, dz) || 1;
+      if (d > 70) { alive.pop(); continue; }
       const reach = 0.6 * e.size + 0.4;
       if (d > reach) { e.x += dx / d * e.speed * dt; e.z += dz / d * e.speed * dt; }
-      if (d <= reach + 0.1 && player.y < e.size) hurt = Math.max(hurt, 7 * e.size);
+      if (d <= reach + 0.1 && player.y < e.size) {
+        hurt = Math.max(hurt, 7 * e.size);
+        if (this.stats.thorns) e.hp -= this.stats.thorns * dt;
+      }
       e.hit = Math.max(0, e.hit - dt);
       e.orbCd -= dt;
       e.phase += dt * 8;

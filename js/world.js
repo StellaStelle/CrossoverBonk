@@ -1,10 +1,10 @@
 import * as THREE from '../lib/three.module.js';
 
-export const LIMIT = 90; // demi-taille de la plaine
+export const LIMIT = 300; // demi-taille de la plaine
 
 export function createWorld(scene) {
   scene.background = new THREE.Color(0x87c5ff);
-  scene.fog = new THREE.Fog(0x87c5ff, 45, 110);
+  scene.fog = new THREE.Fog(0x87c5ff, 60, 160);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x4d7c0f, 2.2));
   const sun = new THREE.DirectionalLight(0xfff4d6, 1.2);
   sun.position.set(20, 40, 10);
@@ -20,22 +20,43 @@ export function createWorld(scene) {
   }
   const map = new THREE.CanvasTexture(c);
   map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  map.repeat.set(60, 60);
+  map.repeat.set(180, 180);
   map.colorSpace = THREE.SRGBColorSpace;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(LIMIT * 4, LIMIT * 4), new THREE.MeshLambertMaterial({ map }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(LIMIT * 3, LIMIT * 3), new THREE.MeshLambertMaterial({ map }));
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
 
-  // Quelques rochers en bordure pour marquer la limite.
-  const rock = new THREE.DodecahedronGeometry(2);
-  const mat = new THREE.MeshLambertMaterial({ color: 0x8b8f98, flatShading: true });
-  for (let i = -LIMIT; i <= LIMIT; i += 6) {
-    for (const [x, z] of [[i, -LIMIT - 2], [i, LIMIT + 2], [-LIMIT - 2, i], [LIMIT + 2, i]]) {
-      const r = new THREE.Mesh(rock, mat);
-      r.position.set(x, 0.5, z);
-      r.rotation.set(Math.random() * 3, Math.random() * 3, 0);
-      r.scale.setScalar(0.7 + Math.random());
-      scene.add(r);
+  const dummy = new THREE.Object3D();
+  const scatter = (geometry, color, count, place) => {
+    const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({ color, flatShading: true }), count);
+    for (let i = 0; i < count; i++) {
+      place(dummy, i);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
     }
-  }
+    mesh.computeBoundingSphere();
+    scene.add(mesh);
+  };
+  const anywhere = () => (Math.random() * 2 - 1) * LIMIT;
+
+  // Rochers en bordure.
+  const perSide = 100;
+  scatter(new THREE.DodecahedronGeometry(3), 0x8b8f98, perSide * 4, (d, i) => {
+    const t = -LIMIT + (i % perSide) * (LIMIT * 2 / perSide), edge = LIMIT + 3;
+    const [x, z] = [[t, -edge], [edge, t], [-t, edge], [-edge, -t]][Math.floor(i / perSide)];
+    d.position.set(x, 0.5, z);
+    d.rotation.set(Math.random() * 3, Math.random() * 3, 0);
+    d.scale.setScalar(0.8 + Math.random());
+  });
+  // Touffes d'herbe et petits cailloux pour donner des repères.
+  scatter(new THREE.ConeGeometry(0.25, 0.7, 4).translate(0, 0.3, 0), 0x3f7d28, 3500, d => {
+    d.position.set(anywhere(), 0, anywhere());
+    d.rotation.set(0, Math.random() * 3, 0);
+    d.scale.setScalar(0.6 + Math.random());
+  });
+  scatter(new THREE.DodecahedronGeometry(0.5), 0xa1a1aa, 500, d => {
+    d.position.set(anywhere(), 0.15, anywhere());
+    d.rotation.set(Math.random() * 3, Math.random() * 3, 0);
+    d.scale.setScalar(0.5 + Math.random() * 1.5);
+  });
 }

@@ -7,10 +7,10 @@ En local : `python3 -m http.server` puis ouvrir http://localhost:8000.
 En ligne : GitHub → Settings → Pages → Deploy from a branch → `main` / root.
 
 ## Contrôles
-ZQSD / WASD / flèches, souris (caméra), Espace (saut), Maj (dash), Échap ou P (pause).
+ZQSD / WASD / flèches, souris (caméra), Espace (saut), Maj (dash), E (ouvrir un coffre), Échap ou P (pause).
 
 ## Modifier
-- `js/config.js` : personnages, armes, bonus (à définir)
+- `js/config.js` : personnages, armes, objets, totems, améliorations, bannière
 - `js/enemies.js` : slimes et vagues
 - `js/world.js` : la carte
 
