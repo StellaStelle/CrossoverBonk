@@ -1,6 +1,6 @@
 import * as THREE from '../lib/three.module.js';
 
-// Planche : une seule ligne d'images de 48 x 60, personnage tourné vers la droite.
+// Planche : une seule ligne d'images de 48 x 60 (agrandies 4 fois), personnage tourné vers la droite.
 const FRAMES = 16;
 const ANIMS = {
   idle:  { first: 0,  count: 1, fps: 1 },
@@ -13,13 +13,14 @@ const ANIMS = {
 export function createHero(image) {
   const map = new THREE.TextureLoader().load(image);
   map.colorSpace = THREE.SRGBColorSpace;
-  map.magFilter = map.minFilter = THREE.NearestFilter;
-  map.generateMipmaps = false;
+  // Net de près ; lissé quand il est réduit, pour ne perdre aucun pixel.
+  map.magFilter = THREE.NearestFilter;
+  map.minFilter = THREE.LinearMipmapLinearFilter;
   map.repeat.set(1 / FRAMES, 1);
 
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, alphaTest: 0.5 }));
   sprite.center.set(0.5, 0);
-  sprite.scale.set(2.4, 3, 1);
+  sprite.scale.set(2.88, 3.6, 1);
   let clock = 0, facing = 1, current = 'idle';
 
   // side : déplacement vers la droite de l'écran ; toward : déplacement vers la caméra.
