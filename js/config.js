@@ -71,8 +71,8 @@ export const ITEMS = [
   { rarity: 'rare', icon: '🧲', name: 'Gros aimant', desc: '+40 % de portée de ramassage', mods: { magnet: 0.4 } },
   { rarity: 'rare', icon: '🌿', name: 'Feuille de vie', desc: '+1 PV par seconde', mods: { regen: 1 } },
   { rarity: 'epique', icon: '🎯', name: 'Œil du faucon', desc: '15 % de chances de coup critique (x2)', mods: { crit: 0.15 } },
-  { rarity: 'epique', icon: '🌵', name: 'Manteau d’épines', desc: 'Blesse les slimes qui te touchent', mods: { thorns: 30 } },
-  { rarity: 'legendaire', icon: '🩸', name: 'Cœur vorace', desc: '+2 PV par slime éliminé', mods: { lifeOnKill: 2 } },
+  { rarity: 'epique', icon: '🌵', name: 'Manteau d’épines', desc: 'Blesse les aliens qui te touchent', mods: { thorns: 30 } },
+  { rarity: 'legendaire', icon: '🩸', name: 'Cœur vorace', desc: '+2 PV par alien éliminé', mods: { lifeOnKill: 2 } },
   { rarity: 'legendaire', icon: '👑', name: 'Couronne du Bonk', desc: '+40 % de dégâts et -15 % de recharge', mods: { damage: 0.4, haste: 0.15 } },
 ];
 

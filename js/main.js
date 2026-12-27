@@ -24,7 +24,7 @@ const resize = () => {
 addEventListener('resize', resize);
 resize();
 
-createWorld(scene);
+const moveHorizon = createWorld(scene);
 let def = CHARACTERS.goku, heroId = 'goku';
 const hero = createHero(def.image);
 scene.add(hero);
@@ -172,7 +172,7 @@ function gameOver(title) {
   const gems = Math.floor(time / 6) + Math.floor(kills / 8) + (level - 1) * 3;
   save.gems += gems;
   persist();
-  showScreen('over', `${title} Niveau ${level}, ${clock()}, ${kills} slimes. Tu gagnes 💎 ${gems}.`, 'Rejouer');
+  showScreen('over', `${title} Niveau ${level}, ${clock()}, ${kills} aliens. Tu gagnes 💎 ${gems}.`, 'Rejouer');
 }
 
 function renderSlots() {
@@ -260,6 +260,7 @@ function draw() {
   const p = player ?? { x: 0, y: 0, z: 0, invul: 0 };
   const { yaw, pitch } = input.camera;
   hero.position.set(p.x, p.y, p.z);
+  moveHorizon(p.x, p.z);
   hero.material.opacity = p.invul > 0 && Math.floor(p.invul * 20) % 2 ? 0.6 : 1;
   camera.position.set(
     p.x + Math.sin(yaw) * Math.cos(pitch) * 14,
@@ -311,4 +312,4 @@ renderer.setAnimationLoop(now => {
 });
 
 // Pour les tests depuis la console.
-window.bonk = { start, arsenal, loot, get player() { return player; }, give: n => { gold += n; }, get state() { return { state, level, kills, time, hp: player?.hp, gold, items: items?.length, slimes: enemies.list.length }; } };
+window.bonk = { start, arsenal, loot, get player() { return player; }, give: n => { gold += n; }, get state() { return { state, level, kills, time, hp: player?.hp, gold, items: items?.length, enemies: enemies.list.length, shots: enemies.shots.length }; } };

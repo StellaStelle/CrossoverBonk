@@ -1,31 +1,50 @@
 import * as THREE from '../lib/three.module.js';
 
-const MAX = 350;
+import { shooterModel, runnerModel } from './models.js';
 
-// Slimes provisoires, dessinés en une seule passe (InstancedMesh).
+const MAX = 350, MAX_SHOTS = 150;
+// Tireur : garde ses distances et lance de petits projectiles.
+const SHOT_EVERY = 2.6, SHOT_SPEED = 11, SHOT_DAMAGE = 6, STOP_AT = 10, SHOT_RANGE = 20;
+
+// Un InstancedMesh par type d'ennemi, pour tout dessiner en peu de passes.
 export class Enemies {
   constructor(scene) {
     this.list = [];
     this.spawnTimer = 0;
-    const body = new THREE.SphereGeometry(0.7, 14, 10).scale(1, 0.75, 1).translate(0, 0.5, 0);
-    this.mesh = new THREE.InstancedMesh(body, new THREE.MeshLambertMaterial(), MAX);
-    this.mesh.frustumCulled = false;
-    this.mesh.count = 0;
-    scene.add(this.mesh);
+    this.meshes = {};
+    const material = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+    for (const [type, model] of [['shooter', shooterModel], ['runner', runnerModel]]) {
+      const mesh = new THREE.InstancedMesh(model(), material, MAX);
+      mesh.frustumCulled = false;
+      mesh.count = 0;
+      scene.add(mesh);
+      this.meshes[type] = mesh;
+    }
+    this.shots = [];
+    this.shotMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.25, 1), new THREE.MeshBasicMaterial({ color: 0xffe14d }), MAX_SHOTS);
+    this.shotMesh.frustumCulled = false;
+    this.shotMesh.count = 0;
+    scene.add(this.shotMesh);
     this.dummy = new THREE.Object3D();
     this.color = new THREE.Color();
   }
 
-  reset() { this.list.length = 0; this.mesh.count = 0; this.spawnTimer = 0; }
+  reset() {
+    this.list.length = this.shots.length = 0;
+    for (const m of [...Object.values(this.meshes), this.shotMesh]) m.count = 0;
+    this.spawnTimer = 0;
+  }
 
   spawn(player, time) {
     const a = Math.random() * Math.PI * 2;
     const d = 24 + Math.random() * 10;
     const big = time > 45 && Math.random() < 0.08;
-    const hp = (big ? 70 : 16) * (1 + time / 120);
+    const shooter = !big && time > 10 && Math.random() < 0.18;
+    const hp = (big ? 70 : shooter ? 30 : 16) * (1 + time / 120);
     this.list.push({
       x: player.x + Math.cos(a) * d, z: player.z + Math.sin(a) * d,
-      hp, size: big ? 1.8 : 1, speed: (big ? 2.6 : 3.6) + Math.random() + Math.min(time / 120, 2),
+      type: shooter ? 'shooter' : 'runner', cool: 1 + Math.random() * 2,
+      hp, size: big ? 1.8 : shooter ? 1.2 : 1, speed: (big || shooter ? 2.6 : 3.6) + Math.random() + Math.min(time / 120, 2),
       hit: 0, orbCd: 0, phase: Math.random() * 6,
     });
   }
@@ -45,7 +64,7 @@ export class Enemies {
     e.hit = 0.12;
   }
 
-  // Renvoie les dégâts infligés au joueur et appelle onDeath pour chaque slime tué.
+  // Renvoie les dégâts infligés au joueur et appelle onDeath pour chaque ennemi tué.
   update(dt, time, player, onDeath) {
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
@@ -54,7 +73,8 @@ export class Enemies {
       for (let i = 0; i < n && this.list.length < MAX; i++) this.spawn(player, time);
     }
 
-    let hurt = 0, count = 0;
+    let hurt = 0;
+    const count = { shooter: 0, runner: 0 };
     const alive = [];
     for (const e of this.list) {
       if (e.hp <= 0) { onDeath(e); continue; }
@@ -63,7 +83,15 @@ export class Enemies {
       const d = Math.hypot(dx, dz) || 1;
       if (d > 70) { alive.pop(); continue; }
       const reach = 0.6 * e.size + 0.4;
-      if (d > reach) { e.x += dx / d * e.speed * dt; e.z += dz / d * e.speed * dt; }
+      const shooter = e.type === 'shooter';
+      if (shooter) {
+        e.cool -= dt;
+        if (e.cool <= 0 && d < SHOT_RANGE && this.shots.length < MAX_SHOTS) {
+          e.cool = SHOT_EVERY;
+          this.shots.push({ x: e.x + dx / d, z: e.z + dz / d, vx: dx / d * SHOT_SPEED, vz: dz / d * SHOT_SPEED, t: 0 });
+        }
+      }
+      if (d > (shooter ? STOP_AT : reach)) { e.x += dx / d * e.speed * dt; e.z += dz / d * e.speed * dt; }
       if (d <= reach + 0.1 && player.y < e.size) {
         hurt = Math.max(hurt, 7 * e.size);
         if (this.stats.thorns) e.hp -= this.stats.thorns * dt;
@@ -72,13 +100,14 @@ export class Enemies {
       e.orbCd -= dt;
       e.phase += dt * 8;
 
-      const squash = 1 + Math.sin(e.phase) * 0.15;
+      const squash = 1 + Math.sin(e.phase) * 0.08;
+      const mesh = this.meshes[e.type], n = count[e.type]++;
       this.dummy.position.set(e.x, 0, e.z);
+      this.dummy.rotation.y = Math.atan2(dx, dz);
       this.dummy.scale.set(e.size / squash, e.size * squash, e.size / squash);
       this.dummy.updateMatrix();
-      this.mesh.setMatrixAt(count, this.dummy.matrix);
-      this.mesh.setColorAt(count, this.color.set(e.hit ? 0xffffff : e.size > 1 ? 0xdc2626 : 0x3b82f6));
-      count++;
+      mesh.setMatrixAt(n, this.dummy.matrix);
+      mesh.setColorAt(n, this.color.setScalar(e.hit ? 4 : 1));   // flash quand touché
     }
 
     // Séparation légère pour éviter les tas.
@@ -94,9 +123,32 @@ export class Enemies {
     }
 
     this.list = alive;
-    this.mesh.count = count;
-    this.mesh.instanceMatrix.needsUpdate = true;
-    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+    for (const [type, mesh] of Object.entries(this.meshes)) {
+      mesh.count = count[type];
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
+
+    // Projectiles : on peut les esquiver en se déplaçant ou en sautant.
+    this.dummy.rotation.y = 0;
+    this.dummy.scale.setScalar(1);
+    this.shots = this.shots.filter(shot => {
+      shot.t += dt;
+      shot.x += shot.vx * dt;
+      shot.z += shot.vz * dt;
+      if (Math.hypot(player.x - shot.x, player.z - shot.z) < 0.7 && player.y < 1.2) {
+        hurt = Math.max(hurt, SHOT_DAMAGE);
+        return false;
+      }
+      return shot.t < 3;
+    });
+    this.shots.forEach((shot, i) => {
+      this.dummy.position.set(shot.x, 1, shot.z);
+      this.dummy.updateMatrix();
+      this.shotMesh.setMatrixAt(i, this.dummy.matrix);
+    });
+    this.shotMesh.count = this.shots.length;
+    this.shotMesh.instanceMatrix.needsUpdate = true;
     return hurt;
   }
 }

@@ -11,7 +11,7 @@ ZQSD / WASD / flèches, souris (caméra), Espace (saut), Maj (dash), E (ouvrir u
 
 ## Modifier
 - `js/config.js` : personnages, armes, objets, totems, améliorations, bannière
-- `js/enemies.js` : slimes et vagues
+- `js/enemies.js` : ennemis, vagues et projectiles ; modèles 3D dans `js/models.js`
 - `js/world.js` : la carte
 
 ## Crédits des sprites
